@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Rovito | Маркетплейс</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg: #0b0d11;
+            --card: #151821;
+            --card-hover: #1e222e;
+            --accent: #3b82f6;
+            --text: #ffffff;
+            --muted: #7e879a;
+            --success: #22c55e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            padding-bottom: 95px;
+            overflow-x: hidden;
+        }
+
+        /* Кастомный скроллбар */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: #252934; border-radius: 10px; }
+
+        /* Страницы приложения */
+        .page {
+            display: none;
+            padding: 15px;
+            max-width: 550px;
+            margin: 0 auto;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .page.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Шапка */
+        .header {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            color: var(--accent);
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            text-align: left;
+        }
+
+        /* Поля ввода и селекты */
+        input, select, textarea {
+            width: 100%;
+            padding: 14px;
+            margin-top: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 14px;
+            background: #1e222e;
+            color: white;
+            font-size: 15px;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        textarea { height: 100px; resize: none; }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--accent);
+            background: #232836;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 14px;
+            background: var(--accent);
+            color: white;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        button:active { transform: scale(0.98); }
+        .secondary-btn { background: #252934; margin-top: 10px; }
+
+        /* Страница авторизации */
+        .auth { height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+        .auth-box { width: 100%; max-width: 380px; background: var(--card); padding: 30px; border-radius: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .logo-title { font-size: 34px; font-weight: 800; color: var(--accent); margin-bottom: 5px; text-align: center; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* Поиск и Лента категорий */
+        .search-bar { margin-bottom: 15px; }
+        .search-bar input { margin-top: 0; }
+        
+        .categories { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 15px; }
+        .categories::-webkit-scrollbar { display: none; }
+        .cat-btn { width: auto; padding: 8px 16px; margin: 0; background: var(--card); font-size: 14px; font-weight: 500; white-space: nowrap; border-radius: 30px; }
+        .cat-btn.active { background: var(--accent); }
+
+        /* Карточки объявлений */
+        .ad { background: var(--card); border-radius: 20px; overflow: hidden; margin-bottom: 16px; position: relative; border: 1px solid rgba(255,255,255,0.02); cursor: pointer; transition: background 0.2s; }
+        .ad:hover { background: var(--card-hover); }
+        .ad img { width: 100%; height: 210px; object-fit: cover; display: block; }
+        .ad-content { padding: 15px; }
+        .ad-content h3 { font-size: 18px; font-weight: 600; margin-bottom: 4px; color: #fff; }
+        .price { font-size: 22px; font-weight: 700; color: var(--success); }
+        .server { font-size: 13px; color: var(--accent); font-weight: 500; margin-top: 3px; }
+        .ad-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.05); }
+
+        /* Кнопка "В избранное" внутри карточки */
+        .fav-star-btn { position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.5); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); width: 36px; height: 36px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 16px; border: none; color: #fff; cursor: pointer; }
+
+        /* Детальный просмотр товара */
+        .back-btn { width: auto; padding: 10px 18px; margin-bottom: 15px; background: #252934; border-radius: 12px; }
+        .details-main img { width: 100%; border-radius: 20px; max-height: 280px; object-fit: cover; }
+        .details-info { background: var(--card); padding: 20px; border-radius: 20px; margin-top: 15px; border: 1px solid rgba(255,255,255,0.02); }
+        .description { margin-top: 15px; color: #d1d5db; line-height: 1.5; font-size: 14px; background: #1e222e; padding: 12px; border-radius: 12px; }
+
+        /* Отзывы / Комментарии */
+        .comments-section { margin-top: 25px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 15px; }
+        .comment { background: #1e222e; padding: 12px; border-radius: 12px; margin-top: 8px; font-size: 14px; border-left: 3px solid var(--accent); }
+        .comment-author { font-weight: 600; color: var(--accent); margin-bottom: 2px; display: flex; justify-content: space-between; }
+        .comment-time { font-size: 11px; color: var(--muted); }
+
+        /* Личный кабинет */
+        .profile-card { background: var(--card); padding: 30px; border-radius: 24px; text-align: center; border: 1px solid rgba(255,255,255,0.02); }
+        .avatar-placeholder { width: 85px; height: 85px; background: #252934; border-radius: 50%; font-size: 45px; display: flex; justify-content: center; align-items: center; margin: 0 auto 15px; border: 2px solid var(--accent); }
+        .rating-display { background: rgba(245, 158, 11, 0.1); color: #f59e0b; padding: 6px 14px; border-radius: 20px; display: inline-block; margin-top: 10px; font-weight: 600; font-size: 14px; }
+
+        /* Нижнее навигационное меню (Мобильный стиль) */
+        .bottom-nav { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; background: rgba(21, 24, 33, 0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); padding: 8px 15px; border-radius: 40px; z-index: 1000; border: 1px solid rgba(255,255,255,0.06); box-shadow: 0 8px 32px rgba(0,0,0,0.5); width: calc(100% - 30px); max-width: 420px; justify-content: space-around; }
+        .nav-btn { width: 48px; height: 48px; border-radius: 50%; background: transparent; font-size: 20px; margin: 0; display: flex; align-items: center; justify-content: center; opacity: 0.5; color: white; transition: all 0.2s; }
+        .nav-btn.active-nav { background: var(--accent); opacity: 1; box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4); transform: translateY(-2px); }
+    </style>
+</head>
+<body>
+
+    <div id="auth" class="page active">
+        <div class="auth-box">
+            <h2 class="logo-title">Rovito</h2>
+            <p id="auth-toggle-text" style="color: var(--muted); text-align: center; margin-bottom: 15px;">Вход в систему</p>
+            
+            <input id="auth-email" type="email" placeholder="Email">
+            <input id="auth-password" type="password" placeholder="Пароль">
+            <input id="auth-username" type="text" placeholder="Ваш Никнейм (для регистрации)" style="display: none;">
+            
+            <button id="auth-main-btn">Войти</button>
+            <button id="auth-switch-btn" class="secondary-btn">Нет аккаунта? Регистрация</button>
+        </div>
+    </div>
+
+    <div id="home" class="page">
+        <div class="header">Rovito</div>
+        
+        <div class="search-bar">
+            <input id="search-input" type="text" placeholder="Поиск товара или авто...">
+        </div>
+
+        <div class="categories">
+            <button class="cat-btn active" data-cat="all">Все</button>
+            <button class="cat-btn" data-cat="cars">Авто</button>
+            <button class="cat-btn" data-cat="accessories">Аксессуары</button>
+            <button class="cat-btn" data-cat="property">Имущество</button>
+            <button class="cat-btn" data-cat="other">Прочее</button>
+        </div>
+
+        <div id="ads-container"></div>
+    </div>
+
+    <div id="ad-details" class="page">
+        <button class="back-btn" id="details-back-btn">← К списку</button>
+        <div id="details-container"></div>
+    </div>
+
+    <div id="favorites" class="page">
+        <div class="header">Избранное</div>
+        <div id="favorites-container" style="margin-top: 10px;"></div>
+    </div>
+
+    <div id="create" class="page">
+        <div class="header">Подать объявление</div>
+        <input id="ad-title" placeholder="Название предмета / авто">
+        <input id="ad-price" type="number" placeholder="Цена (в ₽)">
+        
+        <select id="ad-server">
+            <option value="" disabled selected>Выберите игровой сервер</option>
+            <option value="Центральный округ">Центральный округ</option>
+            <option value="Южный округ">Южный округ</option>
+            <option value="Северный округ">Северный округ</option>
+            <option value="Восточный округ">Восточный округ</option>
+            <option value="Западный округ">Западный округ</option>
+            <option value="Приморский округ">Приморский округ</option>
+            <option value="Федеральный округ">Федеральный округ</option>
+            <option value="Москва">Москва</option>
+            <option value="Санкт-Петербург">Санкт-Петербург</option>
+        </select>
+
+        <select id="ad-category">
+            <option value="" disabled selected>Выберите категорию</option>
+            <option value="cars">Автомобили</option>
+            <option value="accessories">Аксессуары</option>
+            <option value="property">Имущество (Дома/Бизнесы)</option>
+            <option value="other">Прочее</option>
+        </select>
+
+        <input id="ad-image" placeholder="Ссылка на фото товара (URL)">
+        <textarea id="ad-desc" placeholder="Опишите комплектацию, тюнинг или состояние товара..."></textarea>
+        
+        <button id="publish-ad-btn">Опубликовать на Rovito</button>
+    </div>
+
+    <div id="profile" class="page">
+        <div class="header">Мой кабинет</div>
+        <div class="profile-card">
+            <div class="avatar-placeholder">👤</div>
+            <h3 id="profile-name">Имя Пользователя</h3>
+            <p id="profile-email" style="color: var(--muted); margin-bottom: 5px; font-size: 14px;"></p>
+            <div class="rating-display">Рейтинг продавца: <span id="profile-rating">⭐️ 5.0</span></div>
+            <button id="logout-btn" style="background: #ef4444; margin-top: 25px;">Выйти из профиля</button>
+        </div>
+    </div>
+
+    <div class="bottom-nav" id="nav" style="display:none">
+        <button class="nav-btn active-nav" data-target="home">🏠</button>
+        <button class="nav-btn" data-target="create">➕</button>
+        <button class="nav-btn" data-target="favorites">⭐</button>
+        <button class="nav-btn" data-target="profile">👤</button>
+    </div>
+
+    <script>
+        // Имитация базы данных через LocalStorage
+        let ads = JSON.parse(localStorage.getItem('rovito_mock_ads')) || [
+            {
+                id: "1",
+                title: "Bugatti Chiron (ФТ+)",
+                price: 85000000,
+                server: "Центральный округ",
+                category: "cars",
+                image: "https://images.unsplash.com/photo-1600706432502-75a0e2b42792?q=80&w=600",
+                desc: "Продам Чирон, стоит полный спорт-пакет (ФТ+), едет отлично. Торг у капота.",
+                author: "Dmirill_Owner",
+                views: 142,
+                rating: "4.9",
+                comments: [
+                    { user: "Andrey_777", text: "Машина топ, продавец быстро скинул цену!", time: "10 мин. назад" }
+                ]
+            },
+            {
+                id: "2",
+                title: "Нимб с анимацией (+12)",
+                price: 45000000,
+                server: "Северный округ",
+                category: "accessories",
+                image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=600",
+                desc: "Святой нимб на голову, заточка +12, дает пассивный хил. Жду предложений в комменты.",
+                author: "Horizon_Player",
+                views: 64,
+                rating: "5.0",
+                comments: []
+            }
+        ];
+
+        let currentUser = JSON.parse(localStorage.getItem('rovito_current_user')) || null;
+        let currentCategory = 'all';
+
+        // Проверка сессии при загрузке страницы
+        window.addEventListener("DOMContentLoaded", () => {
+            if (currentUser) {
+                initApp();
+            }
+            saveToStorage();
+        });
+
+        function saveToStorage() {
+            localStorage.setItem('rovito_mock_ads', JSON.stringify(ads));
+        }
+
+        function initApp() {
+            document.getElementById("auth").style.display = "none";
+            document.getElementById("nav").style.display = "flex";
+            
+            document.getElementById("profile-name").innerText = currentUser.username;
+            document.getElementById("profile-email").innerText = currentUser.email;
+            
+            renderAds(ads);
+            show("home");
+        }
+
+        // Переключение Вход / Регистрация
+        const authSwitchBtn = document.getElementById("auth-switch-btn");
+        let isSignUpMode = false;
+        
+        authSwitchBtn.addEventListener("click", () => {
+            isSignUpMode = !isSignUpMode;
+            document.getElementById("auth-username").style.display = isSignUpMode ? "block" : "none";
+            document.getElementById("auth-toggle-text").innerText = isSignUpMode ? "Регистрация нового аккаунта" : "Вход в систему";
+            document.getElementById("auth-main-btn").innerText = isSignUpMode ? "Создать аккаунт" : "Войти";
+            authSwitchBtn.innerText = isSignUpMode ? "Есть аккаунт? Войти" : "Нет аккаунта? Регистрация";
+        });
+
+        // Логика работы кнопки авторизации
+        document.getElementById("auth-main-btn").addEventListener("click", () => {
+            const email = document.getElementById("auth-email").value.trim();
+            const password = document.getElementById("auth-password").value.trim();
+            const username = document.getElementById("auth-username").value.trim();
+
+            if (!email || !password) return alert("Заполните поля!");
+
+            if (isSignUpMode) {
+                if (!username) return alert("Введите ваш Никнейм!");
+                currentUser = { username: username, email: email };
+            } else {
+                currentUser = { username: email.split('@')[0], email: email };
+            }
+
+            localStorage.setItem('rovito_current_user', JSON.stringify(currentUser));
+            initApp();
+        });
+
+        // Выход из аккаунта
+        document.getElementById("logout-btn").addEventListener("click", () => {
+            localStorage.removeItem('rovito_current_user');
+            location.reload();
+        });
+
+        // Навигация по страницам
+        function show(pageId) {
+            document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) targetPage.classList.add("active");
+            
+            document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("active-nav"));
+            const activeBtn = document.querySelector(`.nav-btn[data-target="${pageId}"]`);
+            if (activeBtn) activeBtn.classList.add("active-nav");
+
+            if (pageId === 'favorites') renderFavorites();
+        }
+
+        document.querySelectorAll(".nav-btn").forEach(btn => {
+            btn.addEventListener("click", () => show(btn.getAttribute("data-target")));
+        });
+
+        document.getElementById("details-back-btn").addEventListener("click", () => show("home"));
+
+        // Рендеринг карточек постов
+        function renderAds(adsList, containerId = "ads-container") {
+            const container = document.getElementById(containerId);
+            container.innerHTML = "";
+
+            if (adsList.length === 0) {
+                container.innerHTML = `<p style="color:var(--muted); text-align:center; padding:30px; font-size:14px;">Объявлений не обнаружено</p>`;
+                return;
+            }
+
+            adsList.forEach(ad => {
+                let favs = JSON.parse(localStorage.getItem(`favs_${currentUser?.username}`)) || [];
+                const isFav = favs.includes(ad.id) ? "⭐" : "☆";
+
+                const adHtml = `
+                    <div class="ad" data-id="${ad.id}">
+                        <button class="fav-star-btn" data-fav-id="${ad.id}">${isFav}</button>
+                        <img src="${ad.image}" alt="${ad.title}">
+                        <div class="ad-content">
+                            <h3>${ad.title}</h3>
+                            <div class="price">${ad.price.toLocaleString()} ₽</div>
+                            <div class="server">📍 ${ad.server}</div>
+                            <div class="ad-meta">
+                                <span>⭐️ Рейтинг: ${ad.rating}</span>
+                                <span>👁 ${ad.views} просм.</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', adHtml);
+            });
+
+            // Клики по карточкам (открытие детальной инфы)
+            container.querySelectorAll('.ad').forEach(card => {
+                card.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('fav-star-btn')) return; // Игнорим клик по звезде
+                    openDetails(card.getAttribute('data-id'));
+                });
+            });
+
+            // Клики по кнопкам добавления в избранное
+            container.querySelectorAll('.fav-star-btn').forEach(star => {
+                star.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleFavorite(star.getAttribute('data-fav-id'), star);
+                });
+            });
+        }
+
+        // Поиск по названию и фильтрация категорий
+        function searchAndFilter() {
+            const queryStr = document.getElementById("search-input").value.toLowerCase();
+            let filtered = ads.filter(ad => ad.title.toLowerCase().includes(queryStr));
+            
+            if (currentCategory !== 'all') {
+                filtered = filtered.filter(ad => ad.category === currentCategory);
+            }
+            renderAds(filtered);
+        }
+
+        document.getElementById("search-input").addEventListener("input", searchAndFilter);
+
+        document.querySelectorAll(".cat-btn").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+                e.target.classList.add("active");
+                currentCategory = e.target.getAttribute("data-cat");
+                searchAndFilter();
+            });
+        });
+
+        // Создание объявления продавцом
+        document.getElementById("publish-ad-btn").addEventListener("click", () => {
+            const title = document.getElementById("ad-title").value.trim();
+            const price = document.getElementById("ad-price").value.trim();
+            const server = document.getElementById("ad-server").value;
+            const category = document.getElementById("ad-category").value;
+            const image = document.getElementById("ad-image").value.trim() || "https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?w=500";
+            const desc = document.getElementById("ad-desc").value.trim();
+
+            if (!title || !price || !server || !category) return alert("Заполните обязательные поля (Название, Цена, Сервер, Категория)!");
+
+            const newAd = {
+                id: Date.now().toString(),
+                title,
+                price: parseInt(price),
+                server,
+                category,
+                image,
+                desc,
+                author: currentUser.username,
+                views: 0,
+                rating: "5.0",
+                comments: []
+            };
+
+            ads.unshift(newAd);
+            saveToStorage();
+
+            // Очистка полей формы
+            document.getElementById("ad-title").value = "";
+            document.getElementById("ad-price").value = "";
+            document.getElementById("ad-server").value = "";
+            document.getElementById("ad-category").value = "";
+            document.getElementById("ad-image").value = "";
+            document.getElementById("ad-desc").value = "";
+
+            alert("Объявление успешно добавлено на Rovito!");
+            renderAds(ads);
+            show("home");
+        });
+
+        // Открытие страницы с полным описанием и отзывами
+        function openDetails(id) {
+            const adIndex = ads.findIndex(a => a.id === id);
+            if (adIndex === -1) return;
+            
+            // Накрутка просмотров локально
+            ads[adIndex].views += 1;
+            saveToStorage();
+            
+            const ad = ads[adIndex];
+            show("ad-details");
+
+            const container = document.getElementById("details-container");
+            container.innerHTML = `
+                <div class="details-main">
+                    <img src="${ad.image}">
+                    <div class="details-info">
+                        <h2>${ad.title}</h2>
+                        <div class="price" style="font-size:26px; margin: 10px 0;">${ad.price.toLocaleString()} ₽</div>
+                        <div class="server">Игровой Сервер: <b>${ad.server}</b></div>
+                        <div style="margin-top:10px; font-weight:600; font-size:14px; color:var(--muted)">Продавец: <span style="color:var(--accent)">${ad.author}</span> (⭐️ ${ad.rating})</div>
+                        <p class="description">${ad.desc || 'Описание товара отсутствует.'}</p>
+                        
+                        <div class="comments-section">
+                            <h3>Отзывы покупателей (${ad.comments.length})</h3>
+                            <div id="comments-inner-list"></div>
+                            <input id="new-comment-input" placeholder="Оставьте отзыв продавцу или задайте вопрос...">
+                            <button id="send-comment-btn" style="padding:10px; margin-top:8px; font-size:14px;">Отправить отзыв</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            renderCommentsList(ad.comments);
+
+            // Обработчик добавления новых комментов
+            document.getElementById("send-comment-btn").addEventListener("click", () => {
+                const input = document.getElementById("new-comment-input");
+                if (!input.value.trim()) return;
+
+                ad.comments.push({
+                    user: currentUser.username,
+                    text: input.value.trim(),
+                    time: "Только что"
+                });
+
+                saveToStorage();
+                input.value = "";
+                openDetails(id); // Перерисовываем страницу
+            });
+        }
+
+        function renderCommentsList(comments) {
+            const innerList = document.getElementById("comments-inner-list");
+            innerList.innerHTML = comments.length === 0 ? `<p style="color:var(--muted); font-size:13px; margin:10px 0;">Отзывов об этом товаре ещё нет.</p>` : "";
+            
+            comments.forEach(c => {
+                innerList.insertAdjacentHTML('beforeend', `
+                    <div class="comment">
+                        <div class="comment-author">
+                            <span>👤 ${c.user}</span>
+                            <span class="comment-time">${c.time}</span>
+                        </div>
+                        <div style="margin-top:3px; color:#e5e7eb;">${c.text}</div>
+                    </div>
+                `);
+            });
+        }
+
+        // Переключение избранного (Сохранение по юзерам)
+        function toggleFavorite(id, starElement) {
+            let favs = JSON.parse(localStorage.getItem(`favs_${currentUser.username}`)) || [];
+            
+            if (favs.includes(id)) {
+                favs = favs.filter(fId => fId !== id);
+                starElement.innerText = "☆";
+            } else {
+                favs.push(id);
+                starElement.innerText = "⭐";
+            }
+            
+            localStorage.setItem(`favs_${currentUser.username}`, JSON.stringify(favs));
+        }
+
+        // Рендеринг страницы избранного
+        function renderFavorites() {
+            let favs = JSON.parse(localStorage.getItem(`favs_${currentUser.username}`)) || [];
+            let favItems = ads.filter(ad => favs.includes(ad.id));
+            renderAds(favItems, "favorites-container");
+        }
+    </script>
+</body>
+</html>
